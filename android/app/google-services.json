@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "417182904762",
+    "project_id": "employeemangesystem",
+    "storage_bucket": "employeemangesystem.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:417182904762:android:10d54b734153be42382d83",
+        "android_client_info": {
+          "package_name": "com.example.empssstaffapps"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBY08Q2pPBDAUwEQbwS7Rmin0U-zytZrF0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

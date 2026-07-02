@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "employeemangesystem"
+  },
+  "targets": {
+    "employeemangesystem": {
+      "hosting": {
+        "staff": [
+          "employee-staff"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
