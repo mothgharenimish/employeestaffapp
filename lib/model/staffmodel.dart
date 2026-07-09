@@ -26,6 +26,11 @@ class StaffModel {
 
   final DateTime? updatedAt;
 
+  final bool isPunchedIn;
+
+  final DateTime? punchInTimestamp;
+
+
   StaffModel({
     required this.docId,
     required this.adminId,
@@ -37,8 +42,11 @@ class StaffModel {
     required this.role,
     required this.status,
     required this.isFirstLogin,
+    required this.isPunchedIn,
+    this.punchInTimestamp,
     this.createdAt,
     this.updatedAt,
+
   });
 
   factory StaffModel.fromMap(
@@ -67,6 +75,13 @@ class StaffModel {
       isFirstLogin:
       map["isFirstLogin"] ?? true,
 
+      isPunchedIn: map["isPunchedIn"] ?? false,
+
+      punchInTimestamp:
+      map["punchInTimestamp"] != null
+          ? (map["punchInTimestamp"] as Timestamp).toDate()
+          : null,
+
       createdAt:
       map["createdAt"] != null
           ? (map["createdAt"] as Timestamp)
@@ -79,6 +94,8 @@ class StaffModel {
           .toDate()
           : null,
     );
+
+
   }
 
   Map<String, dynamic> toMap() {
@@ -101,6 +118,10 @@ class StaffModel {
       "status": status,
 
       "isFirstLogin": isFirstLogin,
+
+      "isPunchedIn": isPunchedIn,
+
+      "punchInTimestamp": punchInTimestamp,
 
       "createdAt": createdAt,
 

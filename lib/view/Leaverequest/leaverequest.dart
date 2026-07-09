@@ -14,8 +14,7 @@ class Leaverequest extends StatefulWidget {
 }
 
 class _LeaverequestState extends State<Leaverequest> {
-  final TextEditingController searchController =
-  TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
   String searchText = '';
 
@@ -24,8 +23,8 @@ class _LeaverequestState extends State<Leaverequest> {
     return AdaptiveLayout(
       mobilePortrait: _mobileUI(),
       mobileLandscape: _mobileUI(),
-      tabletPortrait: _desktopUI(),
-      tabletLandscape: _desktopUI(),
+      tabletPortrait: _mobileUI(),
+      tabletLandscape: _mobileUI(),
       websiteMobile: _desktopUI(),
       websiteDesktop: _desktopUI(),
     );
@@ -35,16 +34,94 @@ class _LeaverequestState extends State<Leaverequest> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Leave Request"),
+        centerTitle: true,
       ),
-      body: _body(),
+      body: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Employee Leave Request",
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            TextField(
+              controller: searchController,
+              onChanged: (value) {
+                setState(() {
+                  searchText = value.toLowerCase();
+                });
+              },
+              decoration: InputDecoration(
+                hintText: "Search Leave...",
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            SizedBox(
+              width: double.infinity,
+              height: 55,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  final staff = context.read<StaffCubit>().state;
+
+                  if (staff == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text("Staff data not loaded"),
+                      ),
+                    );
+                    return;
+                  }
+
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) {
+                      return Customleaverequestalert(
+                        staff: staff,
+                      );
+                    },
+                  );
+                },
+                icon: const Icon(Icons.add),
+                label: const Text("Leave Request"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.indigoAccent,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            Expanded(
+              child: _leaveList(),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _desktopUI() {
-    return Scaffold(
-      backgroundColor: const Color(0xffF5F7FB),
-      body: _body(),
-    );
+    return Scaffold(backgroundColor: const Color(0xffF5F7FB), body: _body());
   }
 
   Widget _body() {
@@ -54,9 +131,7 @@ class _LeaverequestState extends State<Leaverequest> {
         children: [
           _header(),
           const SizedBox(height: 25),
-          Expanded(
-            child: _leaveList(),
-          ),
+          Expanded(child: _leaveList()),
         ],
       ),
     );
@@ -64,15 +139,11 @@ class _LeaverequestState extends State<Leaverequest> {
 
   Widget _header() {
     return Row(
-      mainAxisAlignment:
-      MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         const Text(
           "Employee Leave Request",
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
 
         Row(
@@ -83,22 +154,16 @@ class _LeaverequestState extends State<Leaverequest> {
                 controller: searchController,
                 onChanged: (value) {
                   setState(() {
-                    searchText =
-                        value.toLowerCase();
+                    searchText = value.toLowerCase();
                   });
                 },
                 decoration: InputDecoration(
-                  hintText:
-                  "Search Leave...",
-                  prefixIcon:
-                  const Icon(Icons.search),
+                  hintText: "Search Leave...",
+                  prefixIcon: const Icon(Icons.search),
                   filled: true,
                   fillColor: Colors.white,
-                  border:
-                  OutlineInputBorder(
-                    borderRadius:
-                    BorderRadius.circular(
-                        12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
@@ -108,16 +173,11 @@ class _LeaverequestState extends State<Leaverequest> {
 
             ElevatedButton.icon(
               onPressed: () {
-                final staff =
-                    context.read<StaffCubit>().state;
+                final staff = context.read<StaffCubit>().state;
 
                 if (staff == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        "Staff data not loaded",
-                      ),
-                    ),
+                    const SnackBar(content: Text("Staff data not loaded")),
                   );
                   return;
                 }
@@ -126,16 +186,12 @@ class _LeaverequestState extends State<Leaverequest> {
                   context: context,
                   barrierDismissible: false,
                   builder: (_) {
-                    return Customleaverequestalert(
-                      staff: staff,
-                    );
+                    return Customleaverequestalert(staff: staff);
                   },
                 );
               },
               icon: const Icon(Icons.add),
-              label: const Text(
-                "Leave Request",
-              ),
+              label: const Text("Leave Request"),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.indigoAccent,
                 foregroundColor: Colors.white,
@@ -147,7 +203,7 @@ class _LeaverequestState extends State<Leaverequest> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-            )
+            ),
           ],
         ),
       ],
@@ -157,89 +213,43 @@ class _LeaverequestState extends State<Leaverequest> {
   Widget _summaryCards() {
     return Row(
       children: [
+        Expanded(child: _card("Total", "12", Icons.list_alt, Colors.blue)),
+        const SizedBox(width: 15),
         Expanded(
-          child: _card(
-            "Total",
-            "12",
-            Icons.list_alt,
-            Colors.blue,
-          ),
+          child: _card("Pending", "4", Icons.pending_actions, Colors.orange),
         ),
         const SizedBox(width: 15),
         Expanded(
-          child: _card(
-            "Pending",
-            "4",
-            Icons.pending_actions,
-            Colors.orange,
-          ),
+          child: _card("Approved", "6", Icons.check_circle, Colors.green),
         ),
         const SizedBox(width: 15),
-        Expanded(
-          child: _card(
-            "Approved",
-            "6",
-            Icons.check_circle,
-            Colors.green,
-          ),
-        ),
-        const SizedBox(width: 15),
-        Expanded(
-          child: _card(
-            "Rejected",
-            "2",
-            Icons.cancel,
-            Colors.red,
-          ),
-        ),
+        Expanded(child: _card("Rejected", "2", Icons.cancel, Colors.red)),
       ],
     );
   }
 
-  Widget _card(
-      String title,
-      String value,
-      IconData icon,
-      Color color,
-      ) {
+  Widget _card(String title, String value, IconData icon, Color color) {
     return Container(
-      padding:
-      const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius:
-        BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-          ),
-        ],
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 10)],
       ),
       child: Column(
         children: [
-          Icon(
-            icon,
-            color: color,
-            size: 35,
-          ),
+          Icon(icon, color: color, size: 35),
           const SizedBox(height: 10),
           Text(
             value,
             style: TextStyle(
               fontSize: 28,
               color: color,
-              fontWeight:
-              FontWeight.bold,
+              fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 5),
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.grey,
-            ),
-          ),
+          Text(title, style: const TextStyle(color: Colors.grey)),
         ],
       ),
     );
@@ -249,51 +259,51 @@ class _LeaverequestState extends State<Leaverequest> {
     final staff = context.read<StaffCubit>().state;
 
     if (staff == null) {
-      return const Center(
-        child: Text("Staff not found"),
-      );
+      return const Center(child: Text("Staff not found"));
     }
 
     return StreamBuilder<List<LeaveRequestModel>>(
-      stream: context
-          .read<LeaveCubit>()
-          .getMyLeaves(staff.employeeId),
+      stream: context.read<LeaveCubit>().getMyLeaves(staff.employeeId),
       builder: (context, snapshot) {
-        if (snapshot.connectionState ==
-            ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (snapshot.hasError) {
-          return Center(
-            child: Text(snapshot.error.toString()),
-          );
+          return Center(child: Text(snapshot.error.toString()));
         }
 
-        final leaves = snapshot.data ?? [];
+        List<LeaveRequestModel> leaves = List.from(snapshot.data ?? []);
+
+        // Search Functionality
+        if (searchText.isNotEmpty) {
+          leaves = leaves.where((leave) {
+            return leave.leaveType.toLowerCase().contains(
+                  searchText.toLowerCase(),
+                ) ||
+                leave.reason.toLowerCase().contains(searchText.toLowerCase()) ||
+                leave.fromDate.toLowerCase().contains(
+                  searchText.toLowerCase(),
+                ) ||
+                leave.toDate.toLowerCase().contains(searchText.toLowerCase()) ||
+                leave.finalStatus.toLowerCase().contains(
+                  searchText.toLowerCase(),
+                );
+          }).toList();
+        }
 
         final totalCount = leaves.length;
 
         final pendingCount = leaves
-            .where(
-              (e) =>
-          e.finalStatus == "Pending" ||
-              e.finalStatus.isEmpty,
-        )
+            .where((e) => e.finalStatus.isEmpty || e.finalStatus == "Pending")
             .length;
 
         final approvedCount = leaves
-            .where(
-              (e) => e.finalStatus == "Approved",
-        )
+            .where((e) => e.finalStatus == "Approved")
             .length;
 
         final rejectedCount = leaves
-            .where(
-              (e) => e.finalStatus == "Rejected",
-        )
+            .where((e) => e.finalStatus == "Rejected")
             .length;
 
         return Column(
@@ -343,210 +353,135 @@ class _LeaverequestState extends State<Leaverequest> {
             Expanded(
               child: leaves.isEmpty
                   ? Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius:
-                  BorderRadius.circular(20),
-                ),
-                child: const Center(
-                  child: Text(
-                    "No Leave Request Found",
-                    style: TextStyle(
-                      fontSize: 18,
-                    ),
-                  ),
-                ),
-              )
-                  : Container(
-                width: double.infinity,
-                padding:
-                const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius:
-                  BorderRadius.circular(
-                    20,
-                  ),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      "Recent Leave Requests",
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight:
-                        FontWeight.bold,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount:
-                        leaves.length,
-                        itemBuilder:
-                            (context, index) {
-                          final leave =
-                          leaves[index];
-
-                          Color statusColor =
-                              Colors.orange;
-
-                          if (leave
-                              .finalStatus ==
-                              "Approved") {
-                            statusColor =
-                                Colors.green;
-                          } else if (leave
-                              .finalStatus ==
-                              "Rejected") {
-                            statusColor =
-                                Colors.red;
-                          }
-
-                          return Card(
-                            margin:
-                            const EdgeInsets
-                                .only(
-                              bottom: 15,
+                      child: const Center(
+                        child: Text(
+                          "No Leave Request Found",
+                          style: TextStyle(fontSize: 18),
+                        ),
+                      ),
+                    )
+                  : Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: const [
+                          BoxShadow(color: Colors.black12, blurRadius: 10),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            "Recent Leave Requests",
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
                             ),
-                            elevation: 3,
-                            shape:
-                            RoundedRectangleBorder(
-                              borderRadius:
-                              BorderRadius
-                                  .circular(
-                                15,
-                              ),
-                            ),
-                            child: Padding(
-                              padding:
-                              const EdgeInsets
-                                  .all(
-                                15,
-                              ),
-                              child: Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 28,
-                                    backgroundColor:
-                                    Colors
-                                        .indigo,
-                                    child: Text(
-                                      leave
-                                          .leaveType[
-                                      0]
-                                          .toUpperCase(),
-                                      style:
-                                      const TextStyle(
-                                        color: Colors
-                                            .white,
-                                        fontWeight:
-                                        FontWeight
-                                            .bold,
-                                      ),
-                                    ),
+                          ),
+                          const SizedBox(height: 20),
+                          Expanded(
+                            child: ListView.builder(
+                              itemCount: leaves.length,
+                              itemBuilder: (context, index) {
+                                final leave = leaves[index];
+
+                                Color statusColor = Colors.orange;
+
+                                String status = leave.finalStatus.isEmpty
+                                    ? "Pending"
+                                    : leave.finalStatus;
+
+                                if (status == "Approved") {
+                                  statusColor = Colors.green;
+                                } else if (status == "Rejected") {
+                                  statusColor = Colors.red;
+                                }
+
+                                return Card(
+                                  margin: const EdgeInsets.only(bottom: 15),
+                                  elevation: 3,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
                                   ),
-                                  const SizedBox(
-                                    width: 15,
-                                  ),
-                                  Expanded(
-                                    child:
-                                    Column(
-                                      crossAxisAlignment:
-                                      CrossAxisAlignment
-                                          .start,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(15),
+                                    child: Row(
                                       children: [
-                                        Text(
-                                          leave
-                                              .leaveType,
-                                          style:
-                                          const TextStyle(
-                                            fontSize:
-                                            17,
-                                            fontWeight:
-                                            FontWeight.bold,
+                                        CircleAvatar(
+                                          radius: 28,
+                                          backgroundColor: Colors.indigo,
+                                          child: Text(
+                                            leave.leaveType[0].toUpperCase(),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                           ),
                                         ),
-                                        const SizedBox(
-                                          height:
-                                          5,
+                                        const SizedBox(width: 15),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                leave.leaveType,
+                                                style: const TextStyle(
+                                                  fontSize: 17,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 5),
+                                              Text(
+                                                "${leave.fromDate} - ${leave.toDate}",
+                                              ),
+                                              const SizedBox(height: 5),
+                                              Text("Reason : ${leave.reason}"),
+                                              const SizedBox(height: 5),
+                                              Text(
+                                                "Total Days : ${leave.totalDays}",
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                        Text(
-                                          "${leave.fromDate} - ${leave.toDate}",
-                                        ),
-                                        const SizedBox(
-                                          height:
-                                          5,
-                                        ),
-                                        Text(
-                                          "Reason : ${leave.reason}",
-                                        ),
-                                        const SizedBox(
-                                          height:
-                                          5,
-                                        ),
-                                        Text(
-                                          "Total Days : ${leave.totalDays}",
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 15,
+                                            vertical: 8,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: statusColor.withOpacity(
+                                              0.15,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              30,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            status,
+                                            style: TextStyle(
+                                              color: statusColor,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  Container(
-                                    padding:
-                                    const EdgeInsets
-                                        .symmetric(
-                                      horizontal:
-                                      15,
-                                      vertical:
-                                      8,
-                                    ),
-                                    decoration:
-                                    BoxDecoration(
-                                      color:
-                                      statusColor
-                                          .withOpacity(
-                                        0.15,
-                                      ),
-                                      borderRadius:
-                                      BorderRadius.circular(
-                                        30,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      leave
-                                          .finalStatus
-                                          .isEmpty
-                                          ? "Pending"
-                                          : leave
-                                          .finalStatus,
-                                      style:
-                                      TextStyle(
-                                        color:
-                                        statusColor,
-                                        fontWeight:
-                                        FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                );
+                              },
                             ),
-                          );
-                        },
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ),
             ),
           ],
         );

@@ -1,6 +1,7 @@
 import 'package:employeestaffapp/core/adapativelayout.dart';
 import 'package:employeestaffapp/model/staffmodel.dart';
 import 'package:employeestaffapp/view/Home/ProfileCard.dart';
+import 'package:employeestaffapp/viewmodel/Attendancecubit/attendancecubit.dart';
 import 'package:employeestaffapp/viewmodel/staff_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,8 +19,21 @@ class _HomeState extends State<Home> {
   void initState() {
     super.initState();
 
-    Future.microtask(() {
-      context.read<StaffCubit>().getStaffData();
+    Future.microtask(() async {
+      await context.read<StaffCubit>().getStaffData();
+
+      if (!mounted) return;
+
+      final staff = context.read<StaffCubit>().state;
+
+      if (staff != null &&
+          staff.isPunchedIn &&
+          staff.punchInTimestamp != null) {
+
+        context.read<AttendanceCubit>().restorePunchIn(
+          staff.punchInTimestamp!,
+        );
+      }
     });
   }
 

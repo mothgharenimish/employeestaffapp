@@ -24,6 +24,8 @@ class AdaptiveLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
 
+    print("Now the width is $width");
+
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 

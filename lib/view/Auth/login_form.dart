@@ -32,51 +32,35 @@ class _LoginFormState extends State<LoginForm> {
   }
 
   Future<void> loginUser() async {
+    if (!formKey.currentState!.validate()) return;
 
-    if(formKey.currentState!.validate()) {
+    final result = await context.read<AuthCubit>().loginUser(
+      emailController.text.trim(),
+      passwordController.text.trim(),
+    );
 
-      final result =
-      await context.read<AuthCubit>().loginUser(
-        emailController.text.trim(),
-        passwordController.text.trim(),
+    if (!mounted) return;
+
+    if (!result["success"]) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result["message"])),
       );
+      return;
+    }
 
-      if(result["success"] == true) {
-
-        if(result["isFirstLogin"] == true) {
-
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) =>
-            const ChangePasswordDialog(),
-          );
-
-        } else {
-
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => Sidebarxdrawer()),
-          );
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Login is successfully"),
-            ),
-          );
-        }
-
-      } else {
-
-        ScaffoldMessenger.of(context).showSnackBar(
-
-          SnackBar(
-            content: Text(
-              result["message"],
-            ),
-          ),
-        );
-      }
+    if (result["isFirstLogin"] == true) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const ChangePasswordDialog(),
+      );
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const Sidebarxdrawer(),
+        ),
+      );
     }
   }
 

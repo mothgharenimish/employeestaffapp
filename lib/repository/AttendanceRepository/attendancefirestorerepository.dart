@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:employeestaffapp/model/attendance_record_model.dart';
+import 'package:intl/intl.dart';
 
 class AttendanceFirestoreRepository {
   final FirebaseFirestore _firestore =
@@ -67,6 +68,29 @@ class AttendanceFirestoreRepository {
     } catch (e) {
       throw Exception(
         'Failed to delete attendance record: $e',
+      );
+    }
+  }
+
+  Future<bool> hasAttendanceForToday({
+    required String staffId,
+  }) async {
+    try {
+      final today =
+      DateFormat('dd MMM yyyy').format(DateTime.now());
+
+      final snapshot = await _firestore
+          .collection('staff')
+          .doc(staffId)
+          .collection('attendancerecord')
+          .where('todayDate', isEqualTo: today)
+          .limit(1)
+          .get();
+
+      return snapshot.docs.isNotEmpty;
+    } catch (e) {
+      throw Exception(
+        'Failed to check today attendance: $e',
       );
     }
   }

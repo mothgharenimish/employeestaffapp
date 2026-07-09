@@ -25,8 +25,8 @@ class _HrleaveapprovalState extends State<Hrleaveapproval> {
     return AdaptiveLayout(
       mobilePortrait: _mobileUI(),
       mobileLandscape: _mobileUI(),
-      tabletPortrait: _desktopUI(),
-      tabletLandscape: _desktopUI(),
+      tabletPortrait: _mobileUI(),
+      tabletLandscape: _mobileUI(),
       websiteMobile: _desktopUI(),
       websiteDesktop: _desktopUI(),
     );
@@ -34,8 +34,70 @@ class _HrleaveapprovalState extends State<Hrleaveapproval> {
 
   Widget _mobileUI() {
     return Scaffold(
-      appBar: AppBar(title: const Text("Employee Leave Approval")),
-      body: _body(),
+      appBar: AppBar(
+        title: const Text("Employee Leave Approval"),
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Employee Leave Approval",
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            TextField(
+              controller: searchController,
+              onChanged: (value) {
+                setState(() {
+                  searchText = value.toLowerCase();
+                });
+              },
+              decoration: InputDecoration(
+                hintText: "Search Leave...",
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            SizedBox(
+              width: double.infinity,
+              height: 55,
+              child: ElevatedButton.icon(
+                onPressed: _pickDate,
+                icon: const Icon(Icons.filter_alt),
+                label: const Text("Filter By Date"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.indigoAccent,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            Expanded(
+              child: _leaveList(),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

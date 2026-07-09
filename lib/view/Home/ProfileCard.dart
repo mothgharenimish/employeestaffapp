@@ -20,10 +20,10 @@ class Profilecard extends StatelessWidget {
       mobilePortrait: _mobileCard(),
       mobileLandscape: _mobileCard(),
 
-      tabletPortrait: _tabletCard(),
-      tabletLandscape: _tabletCard(),
+      tabletPortrait: _mobileCard(),
+      tabletLandscape: _mobileCard(),
 
-      websiteMobile: _desktopCard(),
+      websiteMobile: _mobileCard(),
       websiteDesktop: _desktopCard(),
     );
   }
@@ -305,7 +305,6 @@ class Profilecard extends StatelessWidget {
 
                 const SizedBox(height: 12),
 
-                // ================= TIMER (Full Width) =================
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
@@ -335,21 +334,24 @@ class Profilecard extends StatelessWidget {
                           title: "Punch In",
                           icon: Icons.punch_clock,
                           backgroundColor: const Color(0xff317873),
-                          onPressed: () {
+                          onPressed: () async {
                             final cubit = context.read<AttendanceCubit>();
 
-                            if (cubit.repository.isLoggedOutToday) {
+                            final canPunch =
+                                await cubit.canPunchIn(staff.docId);
+
+                            if (!canPunch) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text(
-                                    "You have already logged out today.",
+                                    "You have already punched in today. Punch In available tomorrow.",
                                   ),
                                 ),
                               );
                               return;
                             }
 
-                            cubit.punchIn();
+                            cubit.punchIn(staffId: staff.docId);
                           },
                         ),
                       ),
@@ -407,7 +409,6 @@ class Profilecard extends StatelessWidget {
 
                 const SizedBox(height: 12),
 
-                // ================= DATE & CLOCK (Two Columns) =================
                 Row(
                   children: [
                     Expanded(
@@ -449,6 +450,7 @@ class Profilecard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    const Spacer(),
                     Expanded(
                       child: Container(
                         margin: const EdgeInsets.all(4),
@@ -609,6 +611,7 @@ class Profilecard extends StatelessWidget {
             ],
           ),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               Container(
                 constraints: const BoxConstraints(maxWidth: 250, minWidth: 120),
@@ -651,21 +654,35 @@ class Profilecard extends StatelessWidget {
                     title: "Punch In",
                     icon: Icons.punch_clock,
                     backgroundColor: const Color(0xff317873),
-                    onPressed: () {
+                    onPressed: () async {
                       final cubit = context.read<AttendanceCubit>();
 
-                      if (cubit.repository.isLoggedOutToday) {
+                      // Already running
+                      if (cubit.isRunning) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Already punched in."),
+                          ),
+                        );
+                        return;
+                      }
+
+                      final canPunch = await cubit.canPunchIn(staff.docId);
+
+                      if (!canPunch) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
-                              "You have already logged out today. Punch In available tomorrow.",
+                              "You have already completed today's attendance. You can punch in tomorrow.",
                             ),
                           ),
                         );
                         return;
                       }
 
-                      cubit.punchIn();
+                      await cubit.punchIn(
+                        staffId: staff.docId,
+                      );
                     },
                   ),
 
@@ -697,8 +714,19 @@ class Profilecard extends StatelessWidget {
                     title: "Logout",
                     icon: Icons.logout_rounded,
                     backgroundColor: const Color(0xff856088),
-                    onPressed: () {
-                      context.read<AttendanceCubit>().logout(
+                    onPressed: () async {
+                      final cubit = context.read<AttendanceCubit>();
+
+                      if (!cubit.isRunning) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("You are already logged out."),
+                          ),
+                        );
+                        return;
+                      }
+
+                      await cubit.logout(
                         staffId: staff.docId,
                         fullName: staff.fullName,
                       );
@@ -777,8 +805,7 @@ class Profilecard extends StatelessWidget {
                 ],
               ),
 
-              SizedBox(width: 50),
-
+              SizedBox(width: 30),
               Container(
                 width: 120,
                 padding: const EdgeInsets.all(12),

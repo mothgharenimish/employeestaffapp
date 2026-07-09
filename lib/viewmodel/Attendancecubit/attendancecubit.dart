@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:employeestaffapp/model/attendance_record_model.dart';
 import 'package:employeestaffapp/repository/AttendanceRepository/attendancefirestorerepository.dart';
 import 'package:employeestaffapp/repository/AttendanceRepository/attendancerepository.dart';
@@ -19,12 +20,25 @@ class AttendanceCubit extends Cubit<String> {
   // Punch In
   // =========================
 
-  void punchIn() {
-    if (repository.isLoggedOutToday) {
+  Future<void> punchIn({
+    required String staffId,
+  }) async {
+
+    final canPunch = await canPunchIn(staffId);
+
+    if (!canPunch) {
       return;
     }
 
     repository.startTimer();
+
+    await FirebaseFirestore.instance
+        .collection("staff")
+        .doc(staffId)
+        .update({
+      "isPunchedIn": true,
+      "punchInTimestamp": FieldValue.serverTimestamp(),
+    });
 
     _uiTimer ??= Timer.periodic(
       const Duration(seconds: 1),
@@ -33,7 +47,6 @@ class AttendanceCubit extends Cubit<String> {
       },
     );
   }
-
   // =========================
   // Tea Break
   // =========================
@@ -93,7 +106,7 @@ class AttendanceCubit extends Cubit<String> {
       lunchBreakTime: repository.lunchBreakTime,
       lunchBreakSpendTime: repository.lunchBreakSpendTime,
       logoutTime: repository.logoutTime,
-      workingHourSpendTime: repository.totalHours,
+      workingHourSpendTime: repository.workingHours,
       totalHours: repository.totalHours,
     );
 
@@ -102,9 +115,17 @@ class AttendanceCubit extends Cubit<String> {
       record: record,
     );
 
+    // Mark employee as no longer punched in
+    await FirebaseFirestore.instance
+        .collection("staff")
+        .doc(staffId)
+        .update({
+      "isPunchedIn": false,
+      "punchInTimestamp": null,
+    });
+
     emit(repository.getFormattedTime());
   }
-
   // =========================
   // Getters
   // =========================
@@ -129,5 +150,27 @@ class AttendanceCubit extends Cubit<String> {
   Future<void> close() {
     _uiTimer?.cancel();
     return super.close();
+  }
+
+  Future<bool> canPunchIn(String staffId) async {
+    return !(await firestoreRepository
+        .hasAttendanceForToday(
+      staffId: staffId,
+    ));
+  }
+
+  Future<void> restorePunchIn(DateTime punchInTime) async {
+    repository.restoreFromPunchIn(punchInTime);
+
+    _uiTimer?.cancel();
+
+    _uiTimer = Timer.periodic(
+      const Duration(seconds: 1),
+          (_) {
+        emit(repository.getFormattedTime());
+      },
+    );
+
+    emit(repository.getFormattedTime());
   }
 }
