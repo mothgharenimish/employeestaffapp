@@ -94,4 +94,34 @@ class AttendanceFirestoreRepository {
       );
     }
   }
+  Future<List<AttendanceRecordModel>> getCurrentWeekAttendance({
+    required String staffId,
+  }) async {
+    try {
+      final snapshot = await _firestore
+          .collection('staff')
+          .doc(staffId)
+          .collection('attendancerecord')
+          .orderBy('createdAt', descending: true)
+          .limit(14)
+          .get();
+
+      final now = DateTime.now();
+      final startOfWeek = DateTime(now.year, now.month, now.day)
+          .subtract(Duration(days: now.weekday - 1));
+
+      return snapshot.docs
+          .map((doc) => AttendanceRecordModel.fromMap(doc.id, doc.data()))
+          .where((record) {
+        try {
+          final recordDate = DateFormat('dd MMM yyyy').parse(record.todayDate);
+          return !recordDate.isBefore(startOfWeek);
+        } catch (_) {
+          return false;
+        }
+      }).toList();
+    } catch (e) {
+      throw Exception('Failed to fetch weekly attendance: $e');
+    }
+  }
 }

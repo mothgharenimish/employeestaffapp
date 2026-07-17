@@ -21,154 +21,175 @@ class _HrleaveapprovalState extends State<Hrleaveapproval> {
 
   @override
   Widget build(BuildContext context) {
-    final leaverequest = context.watch<HrLeaveCubit>().state;
     return AdaptiveLayout(
       mobilePortrait: _mobileUI(),
       mobileLandscape: _mobileUI(),
-      tabletPortrait: _mobileUI(),
-      tabletLandscape: _mobileUI(),
-      websiteMobile: _desktopUI(),
+      tabletPortrait: _tabletUI(),
+      tabletLandscape: _tabletUI(),
+      websiteMobile: _mobileUI(),
       websiteDesktop: _desktopUI(),
     );
   }
 
+  // ===========================================================
+  // MOBILE
+  // ===========================================================
   Widget _mobileUI() {
     return Scaffold(
+      backgroundColor: const Color(0xffF5F7FB),
       appBar: AppBar(
-        title: const Text("Employee Leave Approval"),
+        backgroundColor: Colors.indigo,
+        elevation: 0,
         centerTitle: true,
+        title: const Text(
+          "Leave Approval",
+          style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600),
+        ),
       ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _searchField(compact: true),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                height: 44,
+                child: _filterButton(compact: true),
+              ),
+              const SizedBox(height: 14),
+              Expanded(child: _leaveList(cardVariant: _CardVariant.mobile)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ===========================================================
+  // TABLET
+  // ===========================================================
+  Widget _tabletUI() {
+    return Scaffold(
+      backgroundColor: const Color(0xffF5F7FB),
+      appBar: AppBar(
+        backgroundColor: Colors.indigo,
+        elevation: 0,
+        centerTitle: true,
+        title: const Text(
+          "Leave Approval",
+          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
+        ),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: _searchField(compact: false)),
+                  const SizedBox(width: 12),
+                  SizedBox(height: 46, child: _filterButton(compact: false)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Expanded(child: _leaveList(cardVariant: _CardVariant.tablet)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ===========================================================
+  // DESKTOP
+  // ===========================================================
+  Widget _desktopUI() {
+    return Scaffold(
+      backgroundColor: const Color(0xffF5F7FB),
       body: Padding(
-        padding: const EdgeInsets.all(15),
+        padding: const EdgeInsets.fromLTRB(28, 24, 28, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "Employee Leave Approval",
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            TextField(
-              controller: searchController,
-              onChanged: (value) {
-                setState(() {
-                  searchText = value.toLowerCase();
-                });
-              },
-              decoration: InputDecoration(
-                hintText: "Search Leave...",
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            SizedBox(
-              width: double.infinity,
-              height: 55,
-              child: ElevatedButton.icon(
-                onPressed: _pickDate,
-                icon: const Icon(Icons.filter_alt),
-                label: const Text("Filter By Date"),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.indigoAccent,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Expanded(
+                  child: Text(
+                    "Leave Approval",
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xff2B2D42)),
                   ),
                 ),
-              ),
+                SizedBox(width: 240, child: _searchField(compact: false)),
+                const SizedBox(width: 12),
+                SizedBox(height: 44, child: _filterButton(compact: false)),
+              ],
             ),
-
-            const SizedBox(height: 20),
-
-            Expanded(
-              child: _leaveList(),
-            ),
+            const SizedBox(height: 22),
+            // ✅ single column list on desktop too (for now) — safer,
+            // avoids the GridView/aspect-ratio path entirely while we debug
+            Expanded(child: _leaveList(cardVariant: _CardVariant.desktop)),
           ],
         ),
       ),
     );
   }
 
-  Widget _desktopUI() {
-    return Scaffold(backgroundColor: const Color(0xffF5F7FB), body: _body());
-  }
-
-  Widget _body() {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        children: [
-          _header(),
-          const SizedBox(height: 25),
-          Expanded(child: _leaveList()),
-        ],
+  // ===========================================================
+  // SHARED WIDGETS
+  // ===========================================================
+  Widget _searchField({required bool compact}) {
+    return TextField(
+      controller: searchController,
+      onChanged: (value) {
+        setState(() => searchText = value.toLowerCase());
+      },
+      decoration: InputDecoration(
+        hintText: "Search leave...",
+        hintStyle: TextStyle(fontSize: compact ? 13 : 14, color: Colors.grey.shade500),
+        prefixIcon: Icon(Icons.search, size: compact ? 20 : 22, color: Colors.grey.shade500),
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.grey.shade200),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.grey.shade200),
+        ),
       ),
     );
   }
 
-  Widget _header() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        const Text(
-          "Employee Leave Approval",
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        ),
-        Row(
-          children: [
-            SizedBox(
-              width: 250,
-              child: TextField(
-                controller: searchController,
-                onChanged: (value) {
-                  setState(() {
-                    searchText = value.toLowerCase();
-                  });
-                },
-                decoration: InputDecoration(
-                  hintText: "Search Leave...",
-                  prefixIcon: const Icon(Icons.search),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 15),
-            ElevatedButton.icon(
-              onPressed: _pickDate,
-              icon: const Icon(Icons.filter_alt),
-              label: const Text("Filter"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.indigoAccent,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 20,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
+  Widget _filterButton({required bool compact}) {
+    return ElevatedButton.icon(
+      onPressed: _pickDate,
+      icon: Icon(Icons.filter_alt_rounded, size: compact ? 18 : 20),
+      label: Text(
+        selectedDate == null
+            ? "Filter"
+            : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xff5B6FE0),
+        foregroundColor: Colors.white,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
     );
   }
 
-  Widget _leaveList() {
+  // ✅ Reverted to calling getAllLeaves() directly, matching your
+  // original working version — no stream caching.
+  Widget _leaveList({required _CardVariant cardVariant}) {
     return StreamBuilder<List<LeaveRequestModel>>(
       stream: context.read<HrLeaveCubit>().getAllLeaves(),
       builder: (context, snapshot) {
@@ -184,193 +205,207 @@ class _HrleaveapprovalState extends State<Hrleaveapproval> {
 
         if (searchText.isNotEmpty) {
           leaves = leaves.where((leave) {
-            return leave.employeeName.toLowerCase().contains(
-                  searchText.toLowerCase(),
-                ) ||
-                leave.employeeId.toLowerCase().contains(
-                  searchText.toLowerCase(),
-                ) ||
-                leave.leaveType.toLowerCase().contains(
-                  searchText.toLowerCase(),
-                );
+            return leave.employeeName.toLowerCase().contains(searchText) ||
+                leave.employeeId.toLowerCase().contains(searchText) ||
+                leave.leaveType.toLowerCase().contains(searchText);
           }).toList();
         }
 
         if (selectedDate != null) {
           final selected =
               "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}";
-
-          leaves = leaves.where((leave) {
-            return leave.fromDate == selected;
-          }).toList();
+          leaves = leaves.where((leave) => leave.fromDate == selected).toList();
         }
 
         if (leaves.isEmpty) {
-          return const Center(
-            child: Text(
-              "No Leave Request Found",
-              style: TextStyle(fontSize: 18),
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.inbox_rounded, size: 48, color: Colors.grey.shade300),
+                const SizedBox(height: 12),
+                Text(
+                  "No leave requests found",
+                  style: TextStyle(fontSize: 15, color: Colors.grey.shade500),
+                ),
+              ],
             ),
           );
         }
 
+        // ✅ plain ListView for ALL variants for now — GridView removed
+        // while we isolate the bug.
         return ListView.separated(
           itemCount: leaves.length,
-          separatorBuilder: (context, index) => const SizedBox(height: 20),
-          itemBuilder: (context, index) {
-            final leave = leaves[index];
-
-            return Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: const [
-                  BoxShadow(color: Colors.black12, blurRadius: 10),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 30,
-                        backgroundColor: Colors.indigo,
-                        child: Text(
-                          leave.employeeName.isNotEmpty
-                              ? leave.employeeName[0].toUpperCase()
-                              : "E",
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(width: 15),
-
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              leave.employeeName,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(leave.employeeId),
-                            Text(leave.department),
-                          ],
-                        ),
-                      ),
-
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: leave.hrStatus == 'Approved'
-                              ? Colors.green.shade100
-                              : leave.hrStatus == 'Rejected'
-                              ? Colors.red.shade100
-                              : Colors.orange.shade100,
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Text(
-                          leave.hrStatus,
-                          style: TextStyle(
-                            color: leave.hrStatus == 'Approved'
-                                ? Colors.green
-                                : leave.hrStatus == 'Rejected'
-                                ? Colors.red
-                                : Colors.orange,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const Divider(height: 30),
-
-                  Row(
-                    children: [
-                      Expanded(child: _infoTile("Leave Type", leave.leaveType)),
-                      Expanded(child: _infoTile("Days", leave.totalDays)),
-                      Expanded(child: _infoTile("From", leave.fromDate)),
-                      Expanded(child: _infoTile("To", leave.toDate)),
-                    ],
-                  ),
-
-                  const SizedBox(height: 15),
-
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      "Reason : ${leave.reason}",
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      OutlinedButton(
-                        onPressed: () {
-                          _showDescription(leave.description);
-                        },
-                        child: const Text("View"),
-                      ),
-
-                      const SizedBox(width: 10),
-
-                      ElevatedButton(
-                        onPressed: () {
-                          _approvalDialog(leave, true);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
-                        ),
-                        child: const Text("Approve"),
-                      ),
-
-                      const SizedBox(width: 10),
-
-                      ElevatedButton(
-                        onPressed: () {
-                          _approvalDialog(leave, false);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red,
-                        ),
-                        child: const Text("Reject"),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
+          separatorBuilder: (context, index) => const SizedBox(height: 14),
+          itemBuilder: (context, index) => _leaveCard(leaves[index], cardVariant),
         );
       },
     );
   }
 
-  Widget _infoTile(String title, String value) {
+  Widget _leaveCard(LeaveRequestModel leave, _CardVariant variant) {
+    final compact = variant != _CardVariant.desktop;
+    final statusColors = _statusColors(leave.hrStatus);
+
+    return Container(
+      padding: EdgeInsets.all(compact ? 14 : 18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(compact ? 16 : 18),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(.04),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      // ✅ mainAxisSize.min — was previously relying on Expanded's bounded
+      // height via GridView; now content just sizes to itself in a ListView.
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: compact ? 42 : 50,
+                height: compact ? 42 : 50,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xff8B93F0), Color(0xff5B6FE0)],
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  leave.employeeName.isNotEmpty ? leave.employeeName[0].toUpperCase() : "E",
+                  style: TextStyle(color: Colors.white, fontSize: compact ? 16 : 18, fontWeight: FontWeight.bold),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      leave.employeeName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: compact ? 14 : 16, fontWeight: FontWeight.bold, color: const Color(0xff2B2D42)),
+                    ),
+                    Text(
+                      "${leave.employeeId} · ${leave.department}",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: compact ? 11 : 12, color: Colors.grey.shade500),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14, vertical: compact ? 5 : 6),
+                decoration: BoxDecoration(
+                  color: statusColors.bg,
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                child: Text(
+                  leave.hrStatus,
+                  style: TextStyle(color: statusColors.fg, fontWeight: FontWeight.bold, fontSize: compact ? 10 : 11),
+                ),
+              ),
+            ],
+          ),
+
+          Divider(height: compact ? 20 : 26, color: Colors.grey.shade100),
+
+          Row(
+            children: [
+              Expanded(child: _infoTile("Type", leave.leaveType, compact)),
+              Expanded(child: _infoTile("Days", leave.totalDays, compact)),
+              Expanded(child: _infoTile("From", leave.fromDate, compact)),
+              Expanded(child: _infoTile("To", leave.toDate, compact)),
+            ],
+          ),
+
+          const SizedBox(height: 10),
+
+          Text(
+            "Reason: ${leave.reason}",
+            style: TextStyle(fontSize: compact ? 12 : 13, color: Colors.grey.shade700),
+          ),
+
+          const SizedBox(height: 14),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              OutlinedButton(
+                onPressed: () => _showDescription(leave.description),
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14, vertical: compact ? 6 : 8),
+                  side: BorderSide(color: Colors.grey.shade300),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                child: Text("View", style: TextStyle(fontSize: compact ? 12 : 13, color: Colors.grey.shade700)),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: () => _approvalDialog(leave, true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xff2A9D8F),
+                  padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16, vertical: compact ? 6 : 8),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                child: Text("Approve", style: TextStyle(fontSize: compact ? 12 : 13, fontWeight: FontWeight.w600)),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: () => _approvalDialog(leave, false),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xffE76F51),
+                  padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16, vertical: compact ? 6 : 8),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                child: Text("Reject", style: TextStyle(fontSize: compact ? 12 : 13, fontWeight: FontWeight.w600)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoTile(String title, String value, bool compact) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: const TextStyle(color: Colors.grey)),
-        const SizedBox(height: 5),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+        Text(title, style: TextStyle(color: Colors.grey.shade500, fontSize: compact ? 10 : 11)),
+        const SizedBox(height: 3),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: compact ? 12 : 13, color: const Color(0xff2B2D42)),
+        ),
       ],
     );
+  }
+
+  ({Color bg, Color fg}) _statusColors(String status) {
+    switch (status) {
+      case 'Approved':
+        return (bg: const Color(0xffF0FBF7), fg: const Color(0xff1F7A6C));
+      case 'Rejected':
+        return (bg: const Color(0xffFDF1F1), fg: const Color(0xffC0392B));
+      default:
+        return (bg: const Color(0xffFFF8EC), fg: const Color(0xffB87A0E));
+    }
   }
 
   void _showDescription(String description) {
@@ -378,8 +413,9 @@ class _HrleaveapprovalState extends State<Hrleaveapproval> {
       context: context,
       builder: (_) {
         return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: const Text("Description"),
-          content: Text(description),
+          content: Text(description.isEmpty ? "No additional description provided." : description),
         );
       },
     );
@@ -387,7 +423,6 @@ class _HrleaveapprovalState extends State<Hrleaveapproval> {
 
   void _approvalDialog(LeaveRequestModel leave, bool approve) {
     final remarkController = TextEditingController();
-
     final StaffModel? hr = context.read<StaffCubit>().state;
 
     if (hr == null) return;
@@ -396,23 +431,25 @@ class _HrleaveapprovalState extends State<Hrleaveapproval> {
       context: context,
       builder: (_) {
         return AlertDialog(
-          title: Text(approve ? "Approve Leave" : "Reject Leave"),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text(approve ? "Approve leave" : "Reject leave"),
           content: TextField(
             controller: remarkController,
             maxLines: 4,
-            decoration: const InputDecoration(
-              hintText: "Enter Remark",
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              hintText: "Enter remark",
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
             ),
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
+              onPressed: () => Navigator.pop(context),
               child: const Text("Cancel"),
             ),
             ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: approve ? const Color(0xff2A9D8F) : const Color(0xffE76F51),
+              ),
               onPressed: () async {
                 if (approve) {
                   await context.read<HrLeaveCubit>().approveLeave(
@@ -428,9 +465,7 @@ class _HrleaveapprovalState extends State<Hrleaveapproval> {
                   );
                 }
 
-                if (mounted) {
-                  Navigator.pop(context);
-                }
+                if (mounted) Navigator.pop(context);
               },
               child: const Text("Submit"),
             ),
@@ -449,9 +484,9 @@ class _HrleaveapprovalState extends State<Hrleaveapproval> {
     );
 
     if (picked != null) {
-      setState(() {
-        selectedDate = picked;
-      });
+      setState(() => selectedDate = picked);
     }
   }
 }
+
+enum _CardVariant { mobile, tablet, desktop }

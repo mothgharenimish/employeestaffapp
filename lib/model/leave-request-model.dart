@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class LeaveRequestModel {
   final String leaveId;
+  final String staffDocId; // ✅ new — the real staff/{docId} reference, used for Monthly Summary updates
   final String employeeId;
   final String employeeName;
   final String email;
@@ -33,6 +34,7 @@ class LeaveRequestModel {
 
   LeaveRequestModel({
     required this.leaveId,
+    required this.staffDocId, // ✅ new
     required this.employeeId,
     required this.employeeName,
     required this.email,
@@ -65,6 +67,7 @@ class LeaveRequestModel {
       ) {
     return LeaveRequestModel(
       leaveId: map['leaveId'] ?? docId,
+      staffDocId: map['staffDocId'] ?? '', // ✅ new
       employeeId: map['employeeId'] ?? '',
       employeeName: map['employeeName'] ?? '',
       email: map['email'] ?? '',
@@ -107,6 +110,7 @@ class LeaveRequestModel {
   Map<String, dynamic> toMap() {
     return {
       'leaveId': leaveId,
+      'staffDocId': staffDocId, // ✅ new
       'employeeId': employeeId,
       'employeeName': employeeName,
       'email': email,

@@ -4,16 +4,19 @@ import 'package:employeestaffapp/repository/AttendanceRepository/attendancefires
 import 'package:employeestaffapp/repository/AttendanceRepository/attendancerepository.dart';
 import 'package:employeestaffapp/repository/HRLeaveRepository/hrleaverepository.dart';
 import 'package:employeestaffapp/repository/LeaveRepository/leaverepository.dart';
+import 'package:employeestaffapp/repository/MonthlySummaryRepository/monthly_summary_repository.dart';
 import 'package:employeestaffapp/view/Auth/auth_screen.dart' show AuthScreen;
 import 'package:employeestaffapp/view/Home/Home.dart';
-import 'package:employeestaffapp/view/sidebarxdrawer/sidebarxdrawer.dart';
+import 'package:employeestaffapp/view/sidebarxdrawer/app_shell.dart'; // ✅ changed from sidebarxdrawer.dart
 import 'package:employeestaffapp/viewmodel/Attendancecubit/attendancecubit.dart';
 import 'package:employeestaffapp/viewmodel/AuthCubit/auth_cubit.dart';
 import 'package:employeestaffapp/viewmodel/HRLeaveCubit/hrleavecubit.dart';
 import 'package:employeestaffapp/viewmodel/LeaveRequestCubit/leaverequestcubit.dart';
+import 'package:employeestaffapp/viewmodel/MonthlySummaryCubit/monthly_summary_cubit.dart';
 import 'package:employeestaffapp/viewmodel/staff_cubit.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -22,7 +25,9 @@ void main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  await FirebaseAuth.instance.setPersistence(Persistence.LOCAL);
+  if (kIsWeb) {
+    await FirebaseAuth.instance.setPersistence(Persistence.LOCAL);
+  }
 
   print('Startup User: ${FirebaseAuth.instance.currentUser?.uid}');
 
@@ -37,19 +42,16 @@ class MyApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => AuthCubit()),
-
         BlocProvider(create: (_) => StaffCubit()),
-
         BlocProvider(
           create: (_) => AttendanceCubit(
             Attendancerepository(),
             AttendanceFirestoreRepository(),
           ),
         ),
-
         BlocProvider(create: (_) => LeaveCubit(LeaveRepository())),
-
         BlocProvider(create: (_) => HrLeaveCubit(HrLeaveRepository())),
+        BlocProvider(create: (_) => MonthlySummaryCubit(MonthlySummaryRepository())),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -108,10 +110,10 @@ class MyApp extends StatelessWidget {
                 }
 
                 if (data["isFirstLogin"] == true) {
-                  return  AuthScreen(showChangePasswordDialog: true,);
+                  return AuthScreen(showChangePasswordDialog: true);
                 }
 
-                return const Sidebarxdrawer();
+                return const AppShell(); // ✅ changed from Sidebarxdrawer()
               },
             );
           },

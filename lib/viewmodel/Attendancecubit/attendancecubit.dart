@@ -3,18 +3,23 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:employeestaffapp/model/attendance_record_model.dart';
 import 'package:employeestaffapp/repository/AttendanceRepository/attendancefirestorerepository.dart';
 import 'package:employeestaffapp/repository/AttendanceRepository/attendancerepository.dart';
+import 'package:employeestaffapp/repository/MonthlySummaryRepository/monthly_summary_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AttendanceCubit extends Cubit<String> {
   final Attendancerepository repository;
   final AttendanceFirestoreRepository firestoreRepository;
+  final MonthlySummaryRepository monthlySummaryRepository; // ✅ added
 
   Timer? _uiTimer;
 
   AttendanceCubit(
       this.repository,
-      this.firestoreRepository,
-      ) : super("00:00:00");
+      this.firestoreRepository, {
+        MonthlySummaryRepository? monthlySummaryRepository, // ✅ optional, defaults below
+      })  : monthlySummaryRepository =
+      monthlySummaryRepository ?? MonthlySummaryRepository(),
+        super("00:00:00");
 
   // =========================
   // Punch In
@@ -23,7 +28,6 @@ class AttendanceCubit extends Cubit<String> {
   Future<void> punchIn({
     required String staffId,
   }) async {
-
     final canPunch = await canPunchIn(staffId);
 
     if (!canPunch) {
@@ -47,19 +51,18 @@ class AttendanceCubit extends Cubit<String> {
       },
     );
   }
+
   // =========================
   // Tea Break
   // =========================
 
   void startTeaBreak() {
     repository.startTeaBreak();
-
     emit(repository.getFormattedTime());
   }
 
   void endTeaBreak() {
     repository.endTeaBreak();
-
     emit(repository.getFormattedTime());
   }
 
@@ -69,18 +72,16 @@ class AttendanceCubit extends Cubit<String> {
 
   void startLunchBreak() {
     repository.startLunchBreak();
-
     emit(repository.getFormattedTime());
   }
 
   void endLunchBreak() {
     repository.endLunchBreak();
-
     emit(repository.getFormattedTime());
   }
 
   // =========================
-  // Logout + Save Firestore
+  // Logout + Save Firestore + Update Monthly Summary
   // =========================
 
   Future<void> logout({
@@ -90,6 +91,11 @@ class AttendanceCubit extends Cubit<String> {
     if (repository.isLoggedOutToday) {
       return;
     }
+
+    // ✅ Capture punch-in time BEFORE repository.logout() runs,
+    // since logout() doesn't clear punchInDateTime but it's safer
+    // to read it first regardless.
+    final punchInTime = repository.punchInDateTime;
 
     repository.logout();
 
@@ -124,8 +130,25 @@ class AttendanceCubit extends Cubit<String> {
       "punchInTimestamp": null,
     });
 
+    // ✅ Update Monthly Summary — Present or Late based on punch-in time.
+    // Late = punched in after 9:15 AM. Adjust the cutoff as needed.
+    try {
+      final isLate = punchInTime != null &&
+          (punchInTime.hour > 9 ||
+              (punchInTime.hour == 9 && punchInTime.minute > 15));
+
+      if (isLate) {
+        await monthlySummaryRepository.incrementLate(staffId);
+      } else {
+        await monthlySummaryRepository.incrementPresent(staffId);
+      }
+    } catch (_) {
+      // Don't let a summary-tracking failure block the logout flow itself
+    }
+
     emit(repository.getFormattedTime());
   }
+
   // =========================
   // Getters
   // =========================
@@ -136,11 +159,9 @@ class AttendanceCubit extends Cubit<String> {
 
   bool get isRunning => repository.isRunning;
 
-  bool get isLoggedOutToday =>
-      repository.isLoggedOutToday;
+  bool get isLoggedOutToday => repository.isLoggedOutToday;
 
-  int get attendanceSeconds =>
-      repository.attendanceSeconds;
+  int get attendanceSeconds => repository.attendanceSeconds;
 
   // =========================
   // Close Cubit
@@ -153,8 +174,7 @@ class AttendanceCubit extends Cubit<String> {
   }
 
   Future<bool> canPunchIn(String staffId) async {
-    return !(await firestoreRepository
-        .hasAttendanceForToday(
+    return !(await firestoreRepository.hasAttendanceForToday(
       staffId: staffId,
     ));
   }
